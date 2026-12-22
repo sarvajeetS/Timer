@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 40px;
+            letter-spacing: 3px;
+        }
+
+        .timer {
+            font-size: 64px;
+            font-weight: 300;
+            margin-bottom: 35px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .inputs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 33.33%;
+            padding: 12px;
+            background: #222;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        button {
+            padding: 12px 25px;
+            margin: 5px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        .start {
+            background: white;
+            color: black;
+        }
+
+        .start:hover {
+            background: #ddd;
+        }
+
+        .progress {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            margin-top: 35px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 100%;
+            background: white;
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>TIMER</h1>
+
+        <div class="timer" id="display">00:00:00</div>
+
+        <div class="inputs">
+            <input type="number" id="hours" placeholder="HH" min="0">
+            <input type="number" id="minutes" placeholder="MM" min="0" max="59">
+            <input type="number" id="seconds" placeholder="SS" min="0" max="59">
+        </div>
+
+        <button class="start" onclick="startTimer()">Start</button>
+        <button onclick="pauseTimer()">Pause</button>
+        <button onclick="resetTimer()">Reset</button>
+
+        <div class="progress">
+            <div class="bar" id="bar"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let totalTime = 0;
+        let remainingTime = 0;
+        let timer = null;
+
+        function updateDisplay() {
+            let h = Math.floor(remainingTime / 3600);
+            let m = Math.floor((remainingTime % 3600) / 60);
+            let s = remainingTime % 60;
+
+            document.getElementById("display").textContent =
+                String(h).padStart(2, "0") + ":" +
+                String(m).padStart(2, "0") + ":" +
+                String(s).padStart(2, "0");
+
+            let progress = totalTime > 0
+                ? (remainingTime / totalTime) * 100
+                : 0;
+
+            document.getElementById("bar").style.width = progress + "%";
+        }
+
+        function startTimer() {
+            if (timer !== null) return;
+
+            if (remainingTime === 0) {
+                let h = Number(document.getElementById("hours").value) || 0;
+                let m = Number(document.getElementById("minutes").value) || 0;
+                let s = Number(document.getElementById("seconds").value) || 0;
+
+                totalTime = h * 3600 + m * 60 + s;
+                remainingTime = totalTime;
+            }
+
+            if (remainingTime <= 0) return;
+
+            timer = setInterval(() => {
+                remainingTime--;
+                updateDisplay();
+
+                if (remainingTime <= 0) {
+                    clearInterval(timer);
+                    timer = null;
+                    alert("Time's up!");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timer);
+            timer = null;
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timer = null;
+
+            totalTime = 0;
+            remainingTime = 0;
+
+            updateDisplay();
+        }
+
+        updateDisplay();
+    </script>
+
+</body>
+</html>
